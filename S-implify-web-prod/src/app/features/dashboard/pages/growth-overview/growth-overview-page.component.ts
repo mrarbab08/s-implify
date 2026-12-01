@@ -23,6 +23,7 @@ import {
 } from 'rxjs/operators';
 
 import { ProgressRingComponent } from './progress-ring.component';
+import { CampusCategoryInlineFiltersComponent } from './campus-category-inline-filters.component';
 import { DistrictContextService } from '../../../../core/services/district-context.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ROLE_IDS, roleIdFromName } from '../../../../core/constants/auth-roles';
@@ -445,7 +446,7 @@ export interface SchoolsCategorySummaryRowVm {
 @Component({
     templateUrl: './growth-overview-page.component.html',
     standalone: true,
-    imports: [CommonModule, RouterModule, SharedModule, ProgressRingComponent],
+    imports: [CommonModule, RouterModule, SharedModule, ProgressRingComponent, CampusCategoryInlineFiltersComponent],
 })
 export class GrowthOverviewPageComponent implements OnInit, AfterViewInit, OnDestroy {
     store: any;

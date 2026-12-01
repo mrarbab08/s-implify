@@ -251,6 +251,9 @@
             </div>
         </div>
 
+        <!-- Inline Filters panel: same controls/data flow as the popup, in normal page flow. -->
+        <app-campus-category-inline-filters [districtOverviewMode]="true"></app-campus-category-inline-filters>
+
         <section class="dov-hero">
             <div class="dov-hero-main">
                 <span class="dov-hero-pill">{{ districtOverviewQuarterShortLabel }} · {{ districtOverviewYearLabel }}</span>
@@ -887,6 +890,11 @@
                     </div>
                 </div>
             </section>
+            }
+
+            <!-- Inline Filters panel: same controls/data flow as the old popup, in normal page flow. -->
+            @if (isCampusCategoryView) {
+            <app-campus-category-inline-filters></app-campus-category-inline-filters>
             }
 
             <!-- ============================================================

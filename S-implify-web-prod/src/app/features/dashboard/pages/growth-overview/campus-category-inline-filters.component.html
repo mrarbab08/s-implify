@@ -1,0 +1,291 @@
+@if (open) {
+<section
+    class="aurora-inline-filters aurora-campus-category-inline-filters"
+    [class.aurora-district-overview-filters]="districtOverviewMode"
+    aria-label="Filters"
+    [attr.aria-expanded]="open"
+>
+    <!-- Header (same as popup; no modal chrome) -->
+    <div class="aurora-inline-filters-head aurora-cc-filters-head">
+        <div class="aurora-cc-filters-titles">
+            <h4 class="mb-1 text-lg font-bold text-[#0e1726] dark:text-white-light">Search Filters</h4>
+            <p class="text-xs font-normal text-gray-500 dark:text-gray-400">
+                These are the search filters for dashboard.
+            </p>
+        </div>
+        <div class="aurora-cc-filters-actions">
+            @if (canCompareCampuses) {
+            <button
+                type="button"
+                (click)="openCampusComparison()"
+                title="Select two campuses to compare on the dashboard"
+                class="aurora-inline-filters-compare"
+            >
+                Campus Comparison
+            </button>
+            }
+            <button type="button" class="aurora-cc-filters-close" (click)="close()" aria-label="Close filters" title="Close filters">×</button>
+        </div>
+    </div>
+
+    <!-- District Context (state + district) -->
+    @if (!districtOverviewMode) {
+    <div class="rounded-md border border-dashed border-[#e0e6ed] p-3 dark:border-[#1b2e4b]">
+        @if (contextToolbarLoading) {
+        <span class="text-xs text-gray-400">Loading context…</span>
+        } @else if (districtContext.bootstrapError) {
+        <span class="text-xs text-danger">{{ districtContext.bootstrapError }}</span>
+        } @else if (districtContext.selection$ | async; as ctx) {
+        <div class="flex flex-col gap-2">
+            <select
+                class="form-select w-full rounded-md border border-white-light bg-white py-1.5 text-xs font-semibold text-gray-800 shadow-sm dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                [ngModel]="ctx.stateId"
+                (ngModelChange)="districtContext.setStateId($event)"
+                [disabled]="auth.locksDistrictSelection()"
+                title="State"
+                name="ccState"
+            >
+                <option [ngValue]="null">State</option>
+                @for (st of districtContext.states; track st.stateId) {
+                <option [ngValue]="st.stateId">{{ st.stateCode }}</option>
+                }
+            </select>
+
+            <select
+                class="form-select w-full rounded-md border border-white-light bg-white py-1.5 text-xs font-semibold text-gray-800 shadow-sm dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                [ngModel]="ctx.districtId"
+                (ngModelChange)="districtContext.setDistrictId($event)"
+                [disabled]="auth.locksDistrictSelection()"
+                title="District"
+                name="ccDistrict"
+            >
+                <option [ngValue]="null">District</option>
+                @for (d of districtContext.districts; track d.districtId) {
+                <option [ngValue]="d.districtId">{{ d.districtName }}</option>
+                }
+            </select>
+            @if (auth.locksDistrictSelection()) {
+            <p class="text-[10px] text-gray-400 dark:text-gray-500">
+                District is fixed by your role — stats are scoped to it automatically.
+            </p>
+            }
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Same filters, same order as the popup -->
+    @if (contextToolbarLoading) {
+    <span class="text-xs text-gray-400">Loading filters…</span>
+    } @else if (districtContext.selection$ | async; as ctx) {
+    <div class="flex flex-col gap-3">
+        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            @if (comparisonMode && canCompareCampuses) {
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Campus A</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="campusADraft"
+                    name="ccCompareCampusA"
+                >
+                    <option [ngValue]="null">Select campus A</option>
+                    @for (c of campusOptions; track c.campusId) {
+                    <option [ngValue]="c.campusId">{{ c.campusName }}</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Campus B</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="campusBDraft"
+                    name="ccCompareCampusB"
+                >
+                    <option [ngValue]="null">Select campus B</option>
+                    @for (c of campusOptions; track c.campusId) {
+                    <option [ngValue]="c.campusId">{{ c.campusName }}</option>
+                    }
+                </select>
+            </div>
+            @if (comparisonError) {
+            <p class="text-xs font-semibold text-danger sm:col-span-2">{{ comparisonError }}</p>
+            }
+            } @else if (isCampusFixedForRole) {
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Campus</label>
+                <div
+                    class="flex min-h-[38px] items-center gap-2 rounded-md border border-dashed border-[#cfd6e6] bg-[#f7f9fd] px-3 py-2 text-sm font-semibold text-gray-800 dark:border-[#1b2e4b] dark:bg-[#0f1b2d] dark:text-white-light"
+                    title="Campus is fixed by your role"
+                >
+                    <span class="truncate">{{ scopedCampusLabel }}</span>
+                    <span class="ml-auto shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:bg-[#1b2e4b] dark:text-gray-400">Fixed</span>
+                </div>
+            </div>
+            } @else {
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Campus</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="campusDraft"
+                    name="ccFilterCampus"
+                >
+                    <option [ngValue]="null">All Campuses (District)</option>
+                    @for (c of campusOptions; track c.campusId) {
+                    <option [ngValue]="c.campusId">{{ c.campusName }}</option>
+                    }
+                </select>
+            </div>
+            }
+        </div>
+
+        @if (isCampusFixedForRole) {
+        <p class="-mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+            @if (isTeacherFixedGradeSubject) {
+            Campus, grade and subject are fixed by your role — these filters apply only to your students.
+            } @else {
+            Campus is fixed by your role — these filters apply only within this campus.
+            }
+        </p>
+        }
+
+        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+            <!-- Grade -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Grade</label>
+                @if (isTeacherFixedGradeSubject) {
+                <div class="flex min-h-[38px] items-center gap-2 rounded-md border border-dashed border-[#cfd6e6] bg-[#f7f9fd] px-3 py-2 text-sm font-semibold text-gray-800 dark:border-[#1b2e4b] dark:bg-[#0f1b2d] dark:text-white-light" title="Grade is fixed by your role">
+                    <span class="truncate">{{ teacherGradeLabel }}</span>
+                    <span class="ml-auto shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:bg-[#1b2e4b] dark:text-gray-400">Fixed</span>
+                </div>
+                } @else {
+                <ng-select
+                    [items]="gradeOptions"
+                    bindLabel="label"
+                    bindValue="value"
+                    [ngModel]="filtersDraft.grades"
+                    (ngModelChange)="onGradesChange($event)"
+                    name="ccFilterGrades"
+                    [multiple]="true"
+                    [closeOnSelect]="false"
+                    [searchable]="true"
+                    [clearable]="false"
+                    placeholder="Select grades"
+                    class="custom-multiselect w-full"
+                    appendTo="body"
+                ></ng-select>
+                }
+            </div>
+
+            <!-- Subject -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Subject</label>
+                @if (isTeacherFixedGradeSubject) {
+                <div class="flex min-h-[38px] items-center gap-2 rounded-md border border-dashed border-[#cfd6e6] bg-[#f7f9fd] px-3 py-2 text-sm font-semibold text-gray-800 dark:border-[#1b2e4b] dark:bg-[#0f1b2d] dark:text-white-light" title="Subject is fixed by your role">
+                    <span class="truncate">{{ teacherSubjectLabel }}</span>
+                    <span class="ml-auto shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400 dark:bg-[#1b2e4b] dark:text-gray-400">Fixed</span>
+                </div>
+                } @else {
+                <ng-select
+                    [items]="subjectOptions"
+                    bindLabel="label"
+                    bindValue="value"
+                    [ngModel]="filtersDraft.subjects"
+                    (ngModelChange)="onSubjectsChange($event)"
+                    name="ccFilterSubjects"
+                    [multiple]="true"
+                    [closeOnSelect]="false"
+                    [searchable]="true"
+                    [clearable]="false"
+                    placeholder="Select subjects"
+                    class="custom-multiselect w-full"
+                    appendTo="body"
+                ></ng-select>
+                }
+            </div>
+
+            <!-- Special Education -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Special Education</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="filtersDraft.specialEducation"
+                    name="ccSpecialEducation"
+                >
+                    <option [ngValue]="null">Select Special Education</option>
+                    @for (opt of tristateBoolOptions; track opt.label) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            <!-- Economical Disadvantage -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Economical Disadvantage</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="filtersDraft.economicDisadvantage"
+                    name="ccEconomicDisadvantage"
+                >
+                    <option [ngValue]="null">Select Economical Disadvantage</option>
+                    @for (opt of tristateBoolOptions; track opt.label) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Emergent Bilingual -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Emergent Bilingual</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="filtersDraft.emergentBilingual"
+                    name="ccEmergentBilingual"
+                >
+                    <option [ngValue]="null">Select Emergent Bilingual</option>
+                    @for (opt of emergentBilingualOptions; track opt.value) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Ethnicity -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Ethnicity</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="filtersDraft.ethnicity"
+                    name="ccEthnicity"
+                >
+                    <option [ngValue]="null">Select Ethnicity</option>
+                    @for (opt of ethnicityOptions; track opt.value) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Test Language -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold dark:text-white">Test Language</label>
+                <select
+                    class="form-select w-full rounded-md border border-white-light bg-white py-2 text-sm text-gray-800 dark:border-[#191e3a] dark:bg-[#1b2e4b] dark:text-white"
+                    [(ngModel)]="filtersDraft.testLanguage"
+                    name="ccTestLanguage"
+                >
+                    <option [ngValue]="null">Select Test Language</option>
+                    @for (opt of testLanguageOptions; track opt.value) {
+                    <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="col-span-full mt-1 flex items-center justify-end gap-2 border-t border-white-light pt-3 dark:border-[#1b2e4b]">
+            <button type="button" class="btn btn-outline-danger px-5" (click)="resetFilters()">Reset</button>
+            <button type="button" class="btn btn-primary px-5" (click)="applyFilters()">Search</button>
+        </div>
+    </div>
+    }
+</section>
+}

@@ -1,0 +1,96 @@
+:host {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 18px;
+}
+.aurora-campus-category-inline-filters {
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+.aurora-cc-filters-head {
+    justify-content: space-between;
+    gap: 12px;
+}
+.aurora-cc-filters-titles {
+    min-width: 0;
+}
+.aurora-cc-filters-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.aurora-cc-filters-close {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #e4e7f2;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #5a6080;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+.aurora-cc-filters-close:hover {
+    background: #f1edff;
+    color: #5b3df5;
+}
+/* Mouse-first: native select + ng-select commit on click; no modal chrome. */
+.aurora-campus-category-inline-filters select,
+.aurora-campus-category-inline-filters ng-select {
+    max-width: 100%;
+}
+
+/* District Overview-only: remove the dashed district box; one clean symmetric 3-column grid. */
+.aurora-district-overview-filters .flex.flex-col.gap-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px 24px !important;
+    width: 100%;
+}
+.aurora-district-overview-filters .flex.flex-col.gap-3 > .grid {
+    display: contents !important;
+    gap: 0 !important;
+    margin: 0 !important;
+}
+.aurora-district-overview-filters .flex.flex-col.gap-3 > .grid > * {
+    min-width: 0;
+    width: 100%;
+}
+.aurora-district-overview-filters .aurora-district-overview-filters + *,
+.aurora-district-overview-filters .flex.flex-col.gap-3 > p {
+    grid-column: 1 / -1;
+}
+.aurora-district-overview-filters .col-span-full {
+    grid-column: 1 / -1 !important;
+    justify-content: flex-end !important;
+    margin-left: 0 !important;
+}
+.aurora-district-overview-filters label {
+    display: block;
+    margin-bottom: 6px !important;
+    font-size: 14px;
+    line-height: 1.2;
+}
+.aurora-district-overview-filters select,
+.aurora-district-overview-filters ng-select,
+.aurora-district-overview-filters ::ng-deep .ng-select .ng-select-container {
+    width: 100% !important;
+}
+
+/* Identical caret on every field (native select + ng-select). */
+.aurora-district-overview-filters select,
+.aurora-district-overview-filters ::ng-deep .ng-select .ng-select-container {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 16px 16px !important;
+    padding-right: 32px !important;
+}
+.aurora-district-overview-filters ::ng-deep .ng-select .ng-arrow-wrapper {
+    display: none !important;
+}

@@ -311,6 +311,13 @@ export class ThemeCustomizerComponent implements OnInit, OnDestroy {
         if (/^\/dashboard\/campus\/[^/]+\/?$/.test(path)) {
             this.closeFiltersModal();
         }
+        /** Campus Category / District Overview use their own inline panel; never leave a modal open there. */
+        if (this.isCampusCategoryPath(path)) {
+            this.closeFiltersModal();
+        }
+        if (this.isDistrictOverviewPath(path) && this.auth.isDistrictAdminRole()) {
+            this.closeFiltersModal();
+        }
         const visible = this.filterGearRoutePatterns.some((pattern) => pattern.test(path));
         if (this.showFilterGear === visible) {
             if (visible) {
@@ -327,8 +334,13 @@ export class ThemeCustomizerComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
     }
 
-    /** Gear FAB click → open/close the Search Filters popup. */
+    /** Gear FAB click → open/close the Search Filters popup; Campus Category opens INLINE. */
     toggleCustomizer(): void {
+        if (this.isInlineFiltersView()) {
+            /** Same event relay; pages render their own inline panel, never a modal. */
+            this.districtContext.requestFilterPanel();
+            return;
+        }
         if (this.showCustomizerOpen) {
             this.closeFiltersModal();
             return;
@@ -354,6 +366,10 @@ export class ThemeCustomizerComponent implements OnInit, OnDestroy {
     /** "Campus Comparison" → reopen this same filters panel in comparison mode (extra campus-pair field). */
     openCampusComparison(): void {
         if (!this.canCompareCampuses) {
+            return;
+        }
+        /** Inline-filters pages use their own inline Campus Comparison; never open the modal there. */
+        if (this.isInlineFiltersView()) {
             return;
         }
         this.comparisonMode = true;
@@ -385,6 +401,10 @@ export class ThemeCustomizerComponent implements OnInit, OnDestroy {
     /** Opens the Search Filters popup on request from the campuses popup ("More filters"). */
     private watchFilterPanelRequests(): void {
         this.panelRequestSub = this.districtContext.filterPanelRequest$.subscribe(() => {
+            /** Inline-filters pages render the same filters in-page; do not open this modal. */
+            if (this.isInlineFiltersView()) {
+                return;
+            }
             if (!this.showCustomizerOpen) {
                 this.toggleCustomizer();
             }
@@ -394,8 +414,28 @@ export class ThemeCustomizerComponent implements OnInit, OnDestroy {
     /** Campus profile's inline panel delegates Campus Comparison to this existing modal. */
     private watchComparisonPanelRequests(): void {
         this.comparisonRequestSub = this.districtContext.comparisonPanelRequest$.subscribe(() => {
+            if (this.isInlineFiltersView()) {
+                return;
+            }
             this.openCampusComparison();
         });
+    }
+
+    /** Pages with their own inline Filters (Campus Category + District Overview). */
+    private isInlineFiltersView(): boolean {
+        const path = this.router.url.split('?')[0].split('#')[0];
+        return (
+            this.isCampusCategoryPath(path) ||
+            (this.isDistrictOverviewPath(path) && this.auth.isDistrictAdminRole())
+        );
+    }
+
+    private isCampusCategoryPath(path: string): boolean {
+        return /^\/dashboard\/campus-category\/[^/]+\/?$/.test(path);
+    }
+
+    private isDistrictOverviewPath(path: string): boolean {
+        return path.replace(/\/+$/, '') === '/dashboard';
     }
 
     /** Push the local draft to the service so dashboards re-fetch with the new filters. */
