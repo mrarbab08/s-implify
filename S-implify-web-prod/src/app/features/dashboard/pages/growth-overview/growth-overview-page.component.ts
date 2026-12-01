@@ -1504,6 +1504,22 @@ export class GrowthOverviewPageComponent implements OnInit, AfterViewInit, OnDes
         );
     }
 
+    /**
+     * Title, breadcrumb and "How X compares" must show the resolved campus name.
+     * The route may carry a numeric id, and reference data can arrive after the
+     * route parameter, so this runs whenever either side becomes available.
+     */
+    private syncCampusProfileDisplayName(): void {
+        if (this.campusCategoryRouteId != null || this.districtRouteId != null) {
+            return;
+        }
+        const campus = this.campusProfileCampus;
+        const name = campus?.campusName?.trim();
+        if (name) {
+            this.campusName = name;
+        }
+    }
+
     get campusProfileLevelName(): string {
         return (
             this.campusLevelBaseName(this.campusProfileCategory?.categoryName || '') || 'Level'
@@ -4847,6 +4863,12 @@ export class GrowthOverviewPageComponent implements OnInit, AfterViewInit, OnDes
                 }
             });
 
+        /** Reference data may load after the route param — keep the campus name resolved. */
+        this.districtContext.campuses$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.syncCampusProfileDisplayName();
+            this.cdr.markForCheck();
+        });
+
         this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
             this.campusId = params.get('id');
             const teacherStr = params.get('teacherId');
@@ -4877,6 +4899,7 @@ export class GrowthOverviewPageComponent implements OnInit, AfterViewInit, OnDes
             } else if (this.campusId) {
                 const words = this.campusId.split('-');
                 this.campusName = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                this.syncCampusProfileDisplayName();
             } else {
                 this.campusName = 'Main Organization';
                 /**
@@ -5312,6 +5335,36 @@ export class GrowthOverviewPageComponent implements OnInit, AfterViewInit, OnDes
                 : undefined;
         const body = this.buildGrowthRequest(campusRouteId, categoryId);
         const until$ = merge(this.metricsLoadReset$, this.destroy$);
+
+        /**
+         * A single-campus route that matches no campus record must never fall back to
+         * district-wide figures — otherwise another scope's numbers would be shown as
+         * this campus's. Stop here and surface the resolution error instead.
+         */
+        if (isSingleCampusView && campusRouteId && !campusCode) {
+            this.overallMetricsError = null;
+            this.categoryMetricsError = null;
+            this.campusMetricsError = 'Could not resolve campus for this school.';
+            this.clearOverallMetricsDisplay();
+            this.clearCampusesOverviewChart();
+            this.campusProfileDistrictMetrics = null;
+            this.campusProfileLevelMetrics = null;
+            this.campusProfileAdaPct = null;
+            this.campusProfileStudentCount = null;
+            this.campusProfileGradeRange = null;
+            this.campusProfileStudents = [];
+            this.lastCampusTeacherMetrics = [];
+            this.campusChartLoading = false;
+            this.kpiMetricsLoading = false;
+            this.categorySummaryLoading = false;
+            this.attendanceSummaryLoading = false;
+            this.studentsSummaryLoading = false;
+            this.districtCampusGrowthRanking = [];
+            this.districtOverviewCampusMetricRows = [];
+            this.districtOverviewAllCampusMetricRows = [];
+            this.cdr.markForCheck();
+            return;
+        }
 
         this.overallMetricsError = null;
         this.campusMetricsError = null;
@@ -6744,13 +6797,27 @@ export class GrowthOverviewPageComponent implements OnInit, AfterViewInit, OnDes
             });
     }
 
-    /** Match route segment (slug or code) to loaded campuses for optional `campusCode` on the API. */
+    /**
+     * Match route segment (numeric campus id, slug, or code) to loaded campuses for
+     * optional `campusCode` on the API. The route may carry `/dashboard/campus/1`
+     * (numeric id) as well as the campus name slug.
+     */
     private resolveCampusCodeFromRouteParam(routeId: string): string | undefined {
         const list = this.districtContext.campuses;
         if (!list?.length) {
             return undefined;
         }
-        const id = routeId.toLowerCase();
+        const id = routeId.trim().toLowerCase();
+        if (!id) {
+            return undefined;
+        }
+        if (/^\d+$/.test(id)) {
+            const numericId = Number(id);
+            const byId = list.find((c) => c.campusId === numericId);
+            if (byId) {
+                return byId.campusCode;
+            }
+        }
         const byCode = list.find((c) => c.campusCode.toLowerCase() === id);
         if (byCode) {
             return byCode.campusCode;
