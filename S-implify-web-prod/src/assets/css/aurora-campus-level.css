@@ -2221,3 +2221,178 @@ body:has(.aurora-profile-page) .app-header-bar {
     top: auto;
     margin-top: 0;
 }
+
+/* ===== Campus category (/dashboard/campus-category/:id): normal document flow =====
+   Scope ONLY on this page. The global `.navbar-sticky header` rule
+   (`@apply fixed top-0 left-0 right-0 z-40`) would otherwise pull EVERY in-page
+   <header> onto the viewport top — including `.aurora-panel-head`. Reset every
+   in-page header to normal flow. No negative margins, no absolute/fixed/sticky
+   positioning on title / level-tabs / Viewing bar / insight cards; each section
+   takes its own height and pushes the next one down. */
+.navbar-sticky .aurora-level-page header,
+.aurora-level-page header {
+    position: static !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    z-index: auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    transform: none !important;
+    box-shadow: none !important;
+}
+.navbar-sticky .aurora-level-page header.aurora-panel-head,
+.aurora-level-page header.aurora-panel-head {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin-top: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+/* Keep the sticky app navbar above every in-page section. */
+body:has(.aurora-level-page) .app-header-bar {
+    z-index: 1000 !important;
+}
+
+/* Page content clears the sticky app navbar; no section slides under it. */
+.aurora-level-page {
+    position: relative;
+    margin: 0 !important;
+    padding-top: calc(1.5rem + 64px) !important;
+    overflow-x: visible;
+}
+.aurora-level-page .aurora-level-header,
+.aurora-level-page .aurora-viewing,
+.aurora-level-page .aurora-insight-grid,
+.aurora-level-page .aurora-insight,
+.aurora-level-page .aurora-level-tabs,
+.aurora-level-page .aurora-title-row,
+.aurora-level-page .aurora-data-line {
+    position: relative;
+    z-index: auto;
+    transform: none;
+}
+
+/* 1) Page header: normal stacked layout, own full height. */
+.aurora-level-page > .aurora-level-header {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 0 20px !important;
+    padding-top: 4px;
+    overflow: visible !important;
+    background: #f3f5fb;
+}
+.aurora-level-page .aurora-level-header .aurora-crumbs,
+.aurora-level-page .aurora-level-header .aurora-title-row,
+.aurora-level-page .aurora-level-header .aurora-data-line,
+.aurora-level-page .aurora-level-header .aurora-viewing {
+    position: relative !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+}
+.aurora-level-page .aurora-crumbs {
+    z-index: auto !important;
+}
+.aurora-level-page .aurora-level-header .aurora-title {
+    white-space: nowrap;
+    line-height: 1.2;
+}
+.aurora-level-page .aurora-level-header .aurora-title-row {
+    align-items: center;
+}
+/* Viewing bar: its own row above the insight cards, clear gap below. */
+.aurora-level-page .aurora-viewing {
+    margin-bottom: 18px !important;
+}
+.aurora-level-page .aurora-insight-grid {
+    clear: both;
+    margin-top: 18px;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+/* 2) Achievement ↔ growth gap dumbell chart: labels never collide, nothing clipped. */
+.aurora-level-page .aurora-gap {
+    gap: 10px;
+    padding: 14px 30px 14px 4px; /* reserve room: top label, bottom label, right edge */
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-row {
+    grid-template-columns: minmax(150px, 0.85fr) minmax(190px, 2.15fr);
+    gap: 14px;
+    min-height: 96px;
+    padding: 12px 12px 12px 8px;
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-name {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+.aurora-level-page .aurora-gap-track {
+    height: 96px;
+    min-height: 96px;
+    min-width: 0;
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-scale {
+    inset: 4px 6px auto 6px;
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-scale i {
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-line {
+    top: 50%;
+    transform: translateY(-50%);
+}
+.aurora-level-page .aurora-gap-dot {
+    top: 50%;
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-dot b {
+    position: absolute;
+    left: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    color: #111536;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+/* STAAR value ABOVE its dot; Growth value BELOW its dot — never on the same line. */
+.aurora-level-page .aurora-gap-dot-staar b {
+    top: auto;
+    bottom: calc(100% + 8px);
+}
+.aurora-level-page .aurora-gap-dot-growth b {
+    top: calc(100% + 8px);
+    bottom: auto;
+}
+.aurora-level-page .aurora-gap-legend {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-right: 30px;
+    overflow: visible;
+}
+.aurora-level-page .aurora-gap-legend span {
+    white-space: nowrap;
+}
